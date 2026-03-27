@@ -1,0 +1,334 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ContaRedes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">CR</div>
+        <div>
+          <h1>ContaRedes</h1>
+          <p>Control de producción</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-section="dashboard" type="button">Dashboard</button>
+        <button class="nav-btn" data-section="accounts" type="button">Cuentas</button>
+        <button class="nav-btn" data-section="types" type="button">Tipos de contenido</button>
+        <button class="nav-btn" data-section="records" type="button">Registros</button>
+        <button class="nav-btn" data-section="goals" type="button">Objetivos</button>
+        <button class="nav-btn" data-section="stats" type="button">Estadísticas</button>
+      </nav>
+
+      <p class="sidebar-note">Solo HTML + CSS + JS con guardado local.</p>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h2 id="sectionTitle">Dashboard</h2>
+          <p id="currentDate"></p>
+        </div>
+        <button class="btn btn-ghost" id="darkModeToggle" type="button">Modo oscuro</button>
+      </header>
+
+      <section id="section-dashboard" class="section active">
+        <div class="cards-grid">
+          <article class="metric-card">
+            <span>Hoy</span>
+            <strong id="dashboardToday">0</strong>
+            <small>contenidos</small>
+          </article>
+          <article class="metric-card">
+            <span>Esta semana</span>
+            <strong id="dashboardWeek">0</strong>
+            <small>contenidos</small>
+          </article>
+          <article class="metric-card">
+            <span>Este mes</span>
+            <strong id="dashboardMonth">0</strong>
+            <small>contenidos</small>
+          </article>
+          <article class="metric-card">
+            <span>Cuentas</span>
+            <strong id="dashboardAccounts">0</strong>
+            <small>activas</small>
+          </article>
+          <article class="metric-card">
+            <span>Registros</span>
+            <strong id="dashboardRecords">0</strong>
+            <small>guardados</small>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Resumen por cuenta</h3>
+            <div class="inline-control">
+              <label for="dashboardPeriod">Periodo</label>
+              <select id="dashboardPeriod">
+                <option value="day">Hoy</option>
+                <option value="week">Esta semana</option>
+                <option value="month">Este mes</option>
+              </select>
+            </div>
+          </div>
+          <div id="dashboardAccountSummary" class="account-summary-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Importar y Exportar</h3>
+          </div>
+
+          <div class="io-grid">
+            <div class="io-card">
+              <h4>Exportar datos</h4>
+              <div class="form-grid">
+                <label>
+                  Alcance
+                  <select id="exportScope">
+                    <option value="all">Todas las cuentas</option>
+                    <option value="single">Una cuenta</option>
+                    <option value="multiple">Varias cuentas</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="exportSingleWrap" class="io-subcontrol" hidden>
+                <label>
+                  Cuenta
+                  <select id="exportSingleAccount"></select>
+                </label>
+              </div>
+
+              <div id="exportMultipleWrap" class="io-subcontrol" hidden>
+                <p class="muted">Selecciona las cuentas a exportar</p>
+                <div id="exportMultipleAccounts" class="checkbox-grid"></div>
+              </div>
+
+              <button class="btn" id="exportButton" type="button">Exportar</button>
+            </div>
+
+            <div class="io-card">
+              <h4>Importar datos</h4>
+              <div class="form-grid">
+                <label>
+                  Archivo JSON
+                  <input id="importFileInput" type="file" accept=".json,application/json">
+                </label>
+                <label>
+                  Modo de importación
+                  <select id="importMode">
+                    <option value="merge">Sumar (fusionar)</option>
+                    <option value="replace">Reemplazar todo</option>
+                  </select>
+                </label>
+              </div>
+              <button class="btn" id="importButton" type="button">Importar</button>
+            </div>
+          </div>
+
+          <div id="ioFeedback" class="io-feedback" hidden></div>
+        </div>
+      </section>
+
+      <section id="section-accounts" class="section">
+        <div class="panel">
+          <h3 id="accountFormTitle">Nueva cuenta</h3>
+          <form id="accountForm" class="form-inline">
+            <input id="accountName" type="text" placeholder="Nombre de la cuenta" required>
+            <button class="btn" type="submit">Guardar cuenta</button>
+            <button class="btn btn-secondary" id="accountCancelEdit" type="button" hidden>Cancelar</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Lista de cuentas</h3>
+          <ul id="accountsList" class="simple-list"></ul>
+        </div>
+      </section>
+
+      <section id="section-types" class="section">
+        <div class="panel">
+          <h3 id="typeFormTitle">Nuevo tipo de contenido</h3>
+          <form id="typeForm" class="form-inline">
+            <input id="typeName" type="text" placeholder="Nombre del tipo" required>
+            <button class="btn" type="submit">Guardar tipo</button>
+            <button class="btn btn-secondary" id="typeCancelEdit" type="button" hidden>Cancelar</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Tipos disponibles</h3>
+          <ul id="typesList" class="simple-list"></ul>
+        </div>
+      </section>
+
+      <section id="section-records" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Registro de contenido</h3>
+            <span class="badge" id="recordEditBadge" hidden>Editando registro</span>
+          </div>
+          <div class="form-grid">
+            <label>
+              Cuenta
+              <select id="recordAccount"></select>
+            </label>
+            <label>
+              Fecha
+              <input id="recordDate" type="date">
+            </label>
+          </div>
+
+          <div id="recordCounters" class="counter-list"></div>
+
+          <div class="record-actions">
+            <p>Total del registro: <strong id="recordTotal">0</strong></p>
+            <div class="action-row">
+              <button class="btn" id="recordSaveBtn" type="button">Guardar registro</button>
+              <button class="btn btn-secondary" id="recordResetBtn" type="button">Reiniciar contadores</button>
+              <button class="btn btn-secondary" id="recordCancelEdit" type="button" hidden>Salir de edición</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Registros guardados</h3>
+            <div class="filters">
+              <select id="recordFilterAccount"></select>
+              <input id="recordFilterDate" type="date" title="Filtrar por fecha">
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Cuenta</th>
+                  <th>Total</th>
+                  <th>Detalle</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-goals" class="section">
+        <div class="panel">
+          <h3>Objetivos por cuenta</h3>
+          <form id="goalForm">
+            <div class="form-grid">
+              <label>
+                Cuenta
+                <select id="goalAccount"></select>
+              </label>
+            </div>
+            <div id="goalsTypeInputs" class="goals-type-list"></div>
+            <button class="btn" type="submit">Guardar objetivos por tipo</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Progreso actual</h3>
+          <div id="goalsProgress" class="progress-grid"></div>
+        </div>
+      </section>
+
+      <section id="section-stats" class="section">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Filtros de análisis</h3>
+            <div class="filters">
+              <label class="inline-control">
+                Cuenta para gráficos
+                <select id="statsAccount"></select>
+              </label>
+              <label class="inline-control">
+                Tipo
+                <select id="statsTypeFilter"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="filters">
+            <label class="inline-control">
+              Ver por
+              <select id="statsPeriod">
+                <option value="day">Día</option>
+                <option value="week">Semana</option>
+                <option value="month">Mes</option>
+              </select>
+            </label>
+            <div id="statsReferenceContainer"></div>
+          </div>
+
+          <div id="statsTotals" class="stats-totals"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Producción diaria (30 días)</h3>
+          <div class="chart-wrap"><canvas id="dailyChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <h3>Producción semanal (12 semanas)</h3>
+          <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+        </div>
+
+        <div class="panel">
+          <h3>Producción mensual (12 meses)</h3>
+          <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+        </div>
+
+        <div class="cards-grid cards-two">
+          <article class="metric-card">
+            <span>Mejor día</span>
+            <strong id="bestDayCard">Sin datos</strong>
+          </article>
+          <article class="metric-card">
+            <span>Peor día</span>
+            <strong id="worstDayCard">Sin datos</strong>
+          </article>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Comparación entre cuentas</h3>
+            <div class="filters">
+              <label class="inline-control">
+                Periodo
+                <select id="comparePeriod">
+                  <option value="day">Día</option>
+                  <option value="week">Semana</option>
+                  <option value="month">Mes</option>
+                </select>
+              </label>
+              <div id="compareReferenceContainer"></div>
+            </div>
+          </div>
+
+          <div id="compareAccounts" class="checkbox-grid"></div>
+          <div class="chart-wrap"><canvas id="compareChart"></canvas></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+
